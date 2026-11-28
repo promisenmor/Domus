@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { ContentBody } from "@/components/content/ContentBody";
+import { ContentError } from "@/components/content/ContentError";
+import { ContentNotFoundError, getCmsPage } from "@/lib/api/content";
+import type { CmsPage } from "@/types/content";
+
+async function loadPage(slug: string): Promise<CmsPage> {
+  return getCmsPage(slug);
+}
+
+export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  let page: CmsPage;
+  try {
+    page = await getCmsPage(slug);
+  } catch (cause) {
+    if (cause instanceof ContentNotFoundError) notFound();
+    return { title: "Domus", description: "Discover more from Domus." };
+  }
+  return {
+    title: page.meta_title || `${page.title} | Domus`,
+    description: page.meta_description || undefined,
+    alternates: page.canonical_url ? { canonical: page.canonical_url } : undefined,
+  };
+}
+
+export default async function CmsPageDetail({ params }: PageProps<"/pages/[slug]">) {
+  const { slug } = await params;
+  let page: CmsPage;
+  try {
+    page = await loadPage(slug);
+  } catch (cause) {
+    if (cause instanceof ContentNotFoundError) notFound();
+    return (
+      <>
+        <Header />
+        <main className="content-page"><div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "This page is temporarily unavailable."} /></div></main>
+        <Footer />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Header />
+      <main className="content-page cms-detail-page">
+        <article className="content-container cms-article">
+          <header className="article-heading"><p className="content-eyebrow">DOMUS</p><h1>{page.title}</h1></header>
+          <ContentBody html={page.body} className="cms-article-content" />
+        </article>
+      </main>
+      <Footer />
+    </>
+  );
+}
