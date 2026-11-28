@@ -20,16 +20,16 @@ export function Footer() {
         <div className="footer-column">
           <h3>Explore</h3>
           <Link href="/properties">Properties</Link>
-          <Link href="/properties?listing_type=rent">For rent</Link>
-          <Link href="/properties?listing_type=sale">For sale</Link>
-          <Link href="/about">Our story</Link>
+          <Link href="/properties?listing_type=TO_RENT">For rent</Link>
+          <Link href="/properties?listing_type=FOR_SALE">For sale</Link>
+          <Link href="/pages/about">Our story</Link>
         </div>
 
         <div className="footer-column">
           <h3>Company</h3>
-          <Link href="/services">Services</Link>
+          <Link href="/pages/services">Services</Link>
           <Link href="/blog">Journal</Link>
-          <Link href="/contact">Contact</Link>
+          <Link href="/pages/contact">Contact</Link>
           <Link href="/register">List a property</Link>
         </div>
 
