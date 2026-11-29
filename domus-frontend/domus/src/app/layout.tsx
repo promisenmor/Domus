@@ -25,11 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${dmSans.variable} ${dmSerif.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try { var theme = localStorage.getItem("domus-theme"); if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme; } catch (_) {}`,
+            __html: `try { if (localStorage.getItem("domus-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (_) {}`,
           }}
         />
       </head>
