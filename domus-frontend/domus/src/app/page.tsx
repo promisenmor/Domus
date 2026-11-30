@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PropertyCard } from "@/components/properties/PropertyCard";
+import { getRequestLocale } from "@/lib/server-locale";
+import { localizedHref, messages } from "@/lib/i18n";
 
 const featuredProperties = [
   {
@@ -59,7 +61,9 @@ const locations = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const locale = await getRequestLocale();
+  const text = messages[locale].home;
   return (
     <>
       <Header />
@@ -77,53 +81,53 @@ export default function Home() {
           </div>
 
           <div className="hero-content">
-            <p className="hero-kicker">Exceptional homes. Thoughtfully found.</p>
-            <h1 id="hero-heading">Find a place<br />that feels like <em>home.</em></h1>
+            <p className="hero-kicker">{text.kicker}</p>
+            <h1 id="hero-heading">{text.titleA}<br />{text.titleB} <em>{text.titleC}</em></h1>
             <p className="hero-description">
-              Explore thoughtfully presented properties and discover spaces that fit the way you want to live.
+              {text.description}
             </p>
 
-            <form className="property-search" action="/properties" method="get">
+            <form className="property-search" action={localizedHref("/properties", locale)} method="get">
               <div className="search-location">
                 <MapPin size={19} aria-hidden="true" />
                 <label>
-                  <span>Location</span>
-                  <input name="location" placeholder="City, area or postcode" />
+                  <span>{text.location}</span>
+                  <input name="location" placeholder={text.place} />
                 </label>
               </div>
 
               <label className="search-select">
-                <span>Looking to</span>
+                <span>{text.looking}</span>
                 <span className="select-wrap">
                   <select name="listing_type" defaultValue="buy">
-                    <option value="buy">Buy</option>
-                    <option value="rent">Rent</option>
+                    <option value="FOR_SALE">{messages[locale].search.sale}</option>
+                    <option value="TO_RENT">{messages[locale].search.rent}</option>
                   </select>
                   <ChevronDown size={16} aria-hidden="true" />
                 </span>
               </label>
 
               <label className="search-select">
-                <span>Property type</span>
+                <span>{text.propertyType}</span>
                 <span className="select-wrap">
                   <select name="property_type" defaultValue="">
-                    <option value="">Any type</option>
-                    <option value="house">House</option>
-                    <option value="apartment">Apartment</option>
-                    <option value="bungalow">Bungalow</option>
+                    <option value="">{text.anyType}</option>
+                    <option value="house">{text.house}</option>
+                    <option value="apartment">{text.apartment}</option>
+                    <option value="bungalow">{text.bungalow}</option>
                   </select>
                   <ChevronDown size={16} aria-hidden="true" />
                 </span>
               </label>
 
               <label className="search-select">
-                <span>Price range</span>
+                <span>{text.price}</span>
                 <span className="select-wrap">
                   <select name="max_price" defaultValue="">
-                    <option value="">Any price</option>
-                    <option value="500000">Up to £500k</option>
-                    <option value="1000000">Up to £1m</option>
-                    <option value="2500000">Up to £2.5m</option>
+                    <option value="">{text.anyPrice}</option>
+                    <option value="500000">{text.up500}</option>
+                    <option value="1000000">{text.up1000}</option>
+                    <option value="2500000">{text.up2500}</option>
                   </select>
                   <ChevronDown size={16} aria-hidden="true" />
                 </span>
@@ -131,45 +135,45 @@ export default function Home() {
 
               <button type="submit" className="search-submit" aria-label="Find properties">
                 <Search size={19} aria-hidden="true" />
-                <span>Find Properties</span>
+                <span>{text.find}</span>
               </button>
             </form>
           </div>
         </section>
 
-        <section className="trust-strip" aria-label="Domus highlights">
-          <div><strong>1,200+</strong><span>Curated properties</span></div>
-          <div><strong>36</strong><span>Local markets</span></div>
-          <div><strong>98%</strong><span>Client satisfaction</span></div>
-          <div><strong>12 yrs</strong><span>Property expertise</span></div>
+        <section className="trust-strip" aria-label={text.highlights}>
+          <div><strong>1,200+</strong><span>{text.curated}</span></div>
+          <div><strong>36</strong><span>{text.markets}</span></div>
+          <div><strong>98%</strong><span>{text.satisfaction}</span></div>
+          <div><strong>12 yrs</strong><span>{text.expertise}</span></div>
         </section>
 
         <section className="featured-section">
           <div className="section-heading">
             <div>
-              <p className="section-kicker">Curated for you</p>
-              <h2>Featured properties</h2>
+              <p className="section-kicker">{text.selection}</p>
+              <h2>{text.featured}</h2>
             </div>
-            <Link href="/properties" className="section-link">
-              View all properties <ArrowRight size={17} />
+            <Link href={localizedHref("/properties", locale)} className="section-link">
+              {text.viewAll} <ArrowRight size={17} />
             </Link>
           </div>
           <div className="property-grid">
             {featuredProperties.map((property) => (
-              <PropertyCard key={property.slug} {...property} />
+              <PropertyCard key={property.slug} {...property} locale={locale} />
             ))}
           </div>
         </section>
 
         <section className="locations-section">
           <div className="locations-heading">
-            <p className="section-kicker">Explore neighbourhoods</p>
-            <h2>Places with a sense of belonging</h2>
+            <p className="section-kicker">{text.neighbourhoods}</p>
+            <h2>{text.belonging}</h2>
           </div>
           <div className="location-grid">
             {locations.map((location) => (
               <Link
-                href={`/properties?location=${encodeURIComponent(location.name)}`}
+                href={localizedHref(`/properties?city=${encodeURIComponent(location.name)}`, locale)}
                 className="location-card"
                 key={location.name}
               >
@@ -177,7 +181,7 @@ export default function Home() {
                 <span className="location-shade" />
                 <span className="location-copy">
                   <strong>{location.name}</strong>
-                  <small>{location.count}</small>
+                  <small>{locale === "fr" ? location.count.replace("properties", "biens") : location.count}</small>
                 </span>
                 <span className="location-arrow" aria-hidden="true"><ArrowRight size={18} /></span>
               </Link>
@@ -195,25 +199,24 @@ export default function Home() {
             />
           </div>
           <div className="editorial-copy">
-            <p className="section-kicker">A more personal approach</p>
-            <h2>Property expertise,<br />without the pressure.</h2>
+            <p className="section-kicker">{text.personal}</p>
+            <h2>{text.advice}<br />{text.pressure}</h2>
             <p>
-              From the first viewing to the final detail, our advisers combine local knowledge with attentive,
-              straightforward guidance.
+              {text.adviceText}
             </p>
-            <Link href="/about" className="editorial-link">
-              Discover Domus <ArrowRight size={17} />
+            <Link href={localizedHref("/pages/about", locale)} className="editorial-link">
+              {text.discover} <ArrowRight size={17} />
             </Link>
           </div>
         </section>
 
         <section className="cta-section">
           <div>
-            <p className="section-kicker">Ready for your next move?</p>
-            <h2>Let&apos;s find the right place.</h2>
+            <p className="section-kicker">{text.ready}</p>
+            <h2>{text.move}</h2>
           </div>
-          <Link href="/contact" className="cta-button">
-            Speak to an adviser <ArrowRight size={18} />
+          <Link href={localizedHref("/pages/contact", locale)} className="cta-button">
+            {text.speak} <ArrowRight size={18} />
           </Link>
         </section>
       </main>

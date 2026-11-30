@@ -89,14 +89,19 @@ export function AuthPanel({ mode, uid, token }: AuthPanelProps) {
           setError(payloadMessage(loginResult, false));
           return;
         }
-        const destination =
+        const role =
           typeof loginResult === "object" &&
           loginResult !== null &&
           "user" in loginResult &&
           typeof loginResult.user === "object" &&
           loginResult.user !== null &&
           "role" in loginResult.user &&
-          loginResult.user.role === "AGENT"
+          typeof loginResult.user.role === "string"
+            ? loginResult.user.role
+            : "";
+        const destination = ["STAFF", "ADMIN"].includes(role)
+          ? "/staff"
+          : role === "AGENT"
             ? "/agent"
             : "/account";
         router.push(destination);

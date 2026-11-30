@@ -78,3 +78,84 @@ class MenuItem(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class PageTranslation(models.Model):
+    class Language(models.TextChoices):
+        FRENCH = 'fr', 'French'
+
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name='translations')
+    language = models.CharField(max_length=5, choices=Language.choices)
+    title = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, blank=True)
+    body = CKEditor5Field('body', config_name='default')
+    meta_title = models.CharField(max_length=255, blank=True)
+    meta_description = models.CharField(max_length=500, blank=True)
+    canonical_url = models.URLField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['page', 'language'], name='content_page_translation_language_uniq'),
+            models.UniqueConstraint(fields=['language', 'slug'], name='content_page_translation_slug_uniq'),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            max_length = self._meta.get_field('slug').max_length
+            base_slug = (slugify(self.title) or 'page')[:max_length]
+            candidate = base_slug
+            suffix = 2
+            while PageTranslation.objects.filter(language=self.language, slug=candidate).exclude(pk=self.pk).exists():
+                suffix_text = f'-{suffix}'
+                candidate = f'{base_slug[:max_length - len(suffix_text)]}{suffix_text}'
+                suffix += 1
+            self.slug = candidate
+        super().save(*args, **kwargs)
+
+
+class BlogPostTranslation(models.Model):
+    class Language(models.TextChoices):
+        FRENCH = 'fr', 'French'
+
+    post = models.ForeignKey(BlogPost, on_delete=models.CASCADE, related_name='translations')
+    language = models.CharField(max_length=5, choices=Language.choices)
+    title = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, blank=True)
+    content = CKEditor5Field('content', config_name='default')
+    meta_title = models.CharField(max_length=255, blank=True)
+    meta_description = models.CharField(max_length=500, blank=True)
+    canonical_url = models.URLField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['post', 'language'], name='content_blog_translation_language_uniq'),
+            models.UniqueConstraint(fields=['language', 'slug'], name='content_blog_translation_slug_uniq'),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            max_length = self._meta.get_field('slug').max_length
+            base_slug = (slugify(self.title) or 'article')[:max_length]
+            candidate = base_slug
+            suffix = 2
+            while BlogPostTranslation.objects.filter(language=self.language, slug=candidate).exclude(pk=self.pk).exists():
+                suffix_text = f'-{suffix}'
+                candidate = f'{base_slug[:max_length - len(suffix_text)]}{suffix_text}'
+                suffix += 1
+            self.slug = candidate
+        super().save(*args, **kwargs)
+
+
+class MenuItemTranslation(models.Model):
+    class Language(models.TextChoices):
+        FRENCH = 'fr', 'French'
+
+    menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE, related_name='translations')
+    language = models.CharField(max_length=5, choices=Language.choices)
+    name = models.CharField(max_length=100)
+    url = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['menu_item', 'language'], name='content_menu_translation_language_uniq'),
+        ]

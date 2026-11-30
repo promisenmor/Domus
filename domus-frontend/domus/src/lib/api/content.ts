@@ -8,6 +8,7 @@ import type {
   PublicProperty,
   PublicPropertyList,
 } from "@/types/content";
+import type { Locale } from "@/lib/i18n";
 
 async function readContent<T>(path: string): Promise<T> {
   let response: Response;
@@ -30,20 +31,24 @@ export class ContentNotFoundError extends Error {
   }
 }
 
-export function getCmsPages(page = 1) {
-  return readContent<CmsPageList>(`/api/pages/?page=${page}`);
+function languageQuery(language: Locale) {
+  return language === "fr" ? "&language=fr" : "";
 }
 
-export function getCmsPage(slug: string) {
-  return readContent<CmsPage>(`/api/pages/${encodeURIComponent(slug)}/`);
+export function getCmsPages(page = 1, language: Locale = "en") {
+  return readContent<CmsPageList>(`/api/pages/?page=${page}${languageQuery(language)}`);
 }
 
-export function getBlogPosts(page = 1) {
-  return readContent<BlogPostList>(`/api/blog-posts/?page=${page}`);
+export function getCmsPage(slug: string, language: Locale = "en") {
+  return readContent<CmsPage>(`/api/pages/${encodeURIComponent(slug)}/${language === "fr" ? "?language=fr" : ""}`);
 }
 
-export function getBlogPost(slug: string) {
-  return readContent<BlogPost>(`/api/blog-posts/${encodeURIComponent(slug)}/`);
+export function getBlogPosts(page = 1, language: Locale = "en") {
+  return readContent<BlogPostList>(`/api/blog-posts/?page=${page}${languageQuery(language)}`);
+}
+
+export function getBlogPost(slug: string, language: Locale = "en") {
+  return readContent<BlogPost>(`/api/blog-posts/${encodeURIComponent(slug)}/${language === "fr" ? "?language=fr" : ""}`);
 }
 
 export function getProperties(query: URLSearchParams) {

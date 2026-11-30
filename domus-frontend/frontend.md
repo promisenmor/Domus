@@ -1199,6 +1199,19 @@ Deliverables:
 
 **Outcome:** Domus supports its broader content and operational requirements.
 
+### Phase 4 implementation notes
+
+- The public site is available in English by default and French under `/fr`. The French
+  interface covers the homepage, navigation, property search/details, and CMS/blog pages.
+  Property records remain shared-language; pages, blog posts, and navigation labels can
+  have French translations and fall back to their English content.
+- Staff accounts (`STAFF` or `ADMIN`) are redirected to `/staff` after sign-in. The
+  protected workspace manages CMS pages, Journal posts, French translations, publication
+  visibility, SEO fields, blog cover images, and navigation items.
+- Apply backend schema changes from the repository root with
+  `python manage.py migrate`. The staff API is under `/api/staff/content/`; authorization
+  is enforced by both the Next.js same-origin proxy and Django permissions.
+
 ## Phase 5 — Production Readiness
 
 Deliverables:

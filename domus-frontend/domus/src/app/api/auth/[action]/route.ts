@@ -54,7 +54,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
   }
 
   const user = await userResponse.json();
-  if (!["CLIENT", "AGENT"].includes(user.role)) {
+  if (!["CLIENT", "AGENT", "STAFF", "ADMIN"].includes(user.role)) {
     const response = jsonError("This account cannot access the frontend portal.", 403);
     clearAuthCookies(response);
     return response;
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const profile = await fetchCurrentUser(tokens.access);
     if (!profile.ok) return jsonError(await readBackendError(profile), profile.status);
     const user = await profile.json();
-    if (!["CLIENT", "AGENT"].includes(user.role)) {
+    if (!["CLIENT", "AGENT", "STAFF", "ADMIN"].includes(user.role)) {
       return jsonError("This account cannot access the frontend portal.", 403);
     }
 
