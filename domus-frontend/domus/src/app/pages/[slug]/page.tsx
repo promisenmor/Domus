@@ -6,16 +6,19 @@ import { ContentBody } from "@/components/content/ContentBody";
 import { ContentError } from "@/components/content/ContentError";
 import { ContentNotFoundError, getCmsPage } from "@/lib/api/content";
 import type { CmsPage } from "@/types/content";
+import { getRequestLocale } from "@/lib/server-locale";
+import { localizedHref } from "@/lib/i18n";
 
-async function loadPage(slug: string): Promise<CmsPage> {
-  return getCmsPage(slug);
+async function loadPage(slug: string, locale: "en" | "fr"): Promise<CmsPage> {
+  return getCmsPage(slug, locale);
 }
 
 export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const locale = await getRequestLocale();
   let page: CmsPage;
   try {
-    page = await getCmsPage(slug);
+    page = await getCmsPage(slug, locale);
   } catch (cause) {
     if (cause instanceof ContentNotFoundError) notFound();
     return { title: "Domus", description: "Discover more from Domus." };
@@ -23,15 +26,18 @@ export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): 
   return {
     title: page.meta_title || `${page.title} | Domus`,
     description: page.meta_description || undefined,
-    alternates: page.canonical_url ? { canonical: page.canonical_url } : undefined,
+    alternates: {
+      canonical: page.canonical_url || localizedHref(`/pages/${encodeURIComponent(page.slug)}`, locale),
+    },
   };
 }
 
 export default async function CmsPageDetail({ params }: PageProps<"/pages/[slug]">) {
   const { slug } = await params;
+  const locale = await getRequestLocale();
   let page: CmsPage;
   try {
-    page = await loadPage(slug);
+    page = await loadPage(slug, locale);
   } catch (cause) {
     if (cause instanceof ContentNotFoundError) notFound();
     return (

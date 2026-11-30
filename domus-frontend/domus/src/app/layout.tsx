@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
+import { headers } from "next/headers";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { SiteLocaleProvider } from "@/components/layout/SiteLocaleProvider";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -14,16 +16,24 @@ const dmSerif = DM_Serif_Display({
   weight: "400",
 });
 
-export const metadata: Metadata = {
-  title: "Domus | Find a place to call home",
-  description:
-    "Discover exceptional homes to buy or rent with Domus, your trusted real estate partner.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = (await headers()).get("x-domus-locale") === "fr" ? "fr" : "en";
+  return locale === "fr"
+    ? {
+        title: "Domus | Trouvez votre chez-vous",
+        description: "Découvrez des biens d’exception à acheter ou à louer avec Domus.",
+      }
+    : {
+        title: "Domus | Find a place to call home",
+        description: "Discover exceptional homes to buy or rent with Domus, your trusted real estate partner.",
+      };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = (await headers()).get("x-domus-locale") === "fr" ? "fr" : "en";
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${dmSans.variable} ${dmSerif.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -35,7 +45,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <ThemeProvider>{children}</ThemeProvider>
+        <SiteLocaleProvider locale={locale}>
+          <ThemeProvider>{children}</ThemeProvider>
+        </SiteLocaleProvider>
       </body>
     </html>
   );

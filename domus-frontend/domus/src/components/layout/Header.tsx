@@ -3,44 +3,53 @@
 import { Menu, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
 import type { MenuList } from "@/types/content";
+import { localizedHref, messages } from "@/lib/i18n";
+import { useSiteLocale } from "./SiteLocaleProvider";
 
-function menuHref(item: MenuList["results"][number]) {
-  if (item.page_slug) return `/pages/${encodeURIComponent(item.page_slug)}`;
-  if (item.url.startsWith("/") && !item.url.startsWith("//")) return item.url;
+function menuHref(item: MenuList["results"][number], locale: "en" | "fr") {
+  if (item.page_slug) return localizedHref(`/pages/${encodeURIComponent(item.page_slug)}`, locale);
+  if (item.url.startsWith("/") && !item.url.startsWith("//")) return localizedHref(item.url, locale);
   if (/^https?:\/\//i.test(item.url)) return item.url;
   return "";
 }
 
 export function Header() {
+  const pathname = usePathname();
+  const locale = useSiteLocale();
+  const text = messages[locale].header;
   const [menuOpen, setMenuOpen] = useState(false);
   const [cmsItems, setCmsItems] = useState<MenuList["results"]>([]);
   const [menuError, setMenuError] = useState("");
 
   useEffect(() => {
     let active = true;
-    fetch("/api/content/menus", { cache: "no-store" })
+    fetch(`/api/content/menus${locale === "fr" ? "?language=fr" : ""}`, { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Navigation links could not be loaded.");
         const data = await response.json() as MenuList;
         if (active) setCmsItems(data.results);
       })
-      .catch(() => { if (active) setMenuError("Some navigation links are temporarily unavailable."); });
+      .catch(() => { if (active) setMenuError(text.navError); });
     return () => { active = false; };
-  }, []);
+  }, [locale, text.navError]);
 
   const cmsNavigation = cmsItems
-    .map((item) => ({ item, href: menuHref(item) }))
+    .map((item) => ({ item, href: menuHref(item, locale) }))
     .filter(({ href }) => href);
   const cmsLabels = new Set(cmsNavigation.map(({ item }) => item.name.toLowerCase()));
   const cmsHrefs = new Set(cmsNavigation.map(({ href }) => href));
   const defaultContentLinks = [
-    { href: "/pages/about", label: "About" },
-    { href: "/pages/services", label: "Services" },
-    { href: "/blog", label: "Journal" },
-    { href: "/pages/contact", label: "Contact" },
+    { href: localizedHref("/pages/about", locale), label: locale === "fr" ? "À propos" : "About" },
+    { href: localizedHref("/pages/services", locale), label: messages[locale].footer.services },
+    { href: localizedHref("/blog", locale), label: messages[locale].footer.journal },
+    { href: localizedHref("/pages/contact", locale), label: messages[locale].footer.contact },
   ].filter(({ href, label }) => !cmsHrefs.has(href) && !cmsLabels.has(label.toLowerCase()));
+  const currentPath = locale === "fr" && !pathname.startsWith("/fr")
+    ? localizedHref(pathname, "fr")
+    : pathname;
 
   function renderContentLinks(mobile = false) {
     return (
@@ -71,23 +80,24 @@ export function Header() {
         </Link>
 
         <nav className="desktop-nav" aria-label="Main navigation">
-          <Link href="/properties">Properties</Link>
-          <Link href="/properties?listing_type=FOR_SALE">Buy</Link>
-          <Link href="/properties?listing_type=TO_RENT">Rent</Link>
+          <Link href={localizedHref("/properties", locale)}>{text.properties}</Link>
+          <Link href={localizedHref("/properties?listing_type=FOR_SALE", locale)}>{text.buy}</Link>
+          <Link href={localizedHref("/properties?listing_type=TO_RENT", locale)}>{text.rent}</Link>
           {renderContentLinks()}
         </nav>
 
         <div className="header-actions">
+          <Link className="locale-switch" href={localizedHref(currentPath, locale === "fr" ? "en" : "fr")} lang={locale === "fr" ? "en" : "fr"} aria-label={locale === "fr" ? "Switch language to English" : "Passer le site en français"}>{text.language}</Link>
           <Link href="/login" className="login-link">
             <UserRound size={17} />
-            <span>Login</span>
+            <span>{text.login}</span>
           </Link>
-          <Link href="/register" className="register-link">Register</Link>
+          <Link href="/register" className="register-link">{text.register}</Link>
           <ThemeToggle />
           <button
             className="menu-button"
             type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? text.close : text.open}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
           >
@@ -98,13 +108,13 @@ export function Header() {
 
       {menuOpen && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
-          <Link href="/properties" onClick={() => setMenuOpen(false)}>Properties</Link>
-          <Link href="/properties?listing_type=FOR_SALE" onClick={() => setMenuOpen(false)}>Buy</Link>
-          <Link href="/properties?listing_type=TO_RENT" onClick={() => setMenuOpen(false)}>Rent</Link>
-          <Link href="/pages" onClick={() => setMenuOpen(false)}>Information</Link>
+          <Link href={localizedHref("/properties", locale)} onClick={() => setMenuOpen(false)}>{text.properties}</Link>
+          <Link href={localizedHref("/properties?listing_type=FOR_SALE", locale)} onClick={() => setMenuOpen(false)}>{text.buy}</Link>
+          <Link href={localizedHref("/properties?listing_type=TO_RENT", locale)} onClick={() => setMenuOpen(false)}>{text.rent}</Link>
+          <Link href={localizedHref("/pages", locale)} onClick={() => setMenuOpen(false)}>{locale === "fr" ? "Informations" : "Information"}</Link>
           {renderContentLinks(true)}
-          <Link href="/login" onClick={() => setMenuOpen(false)}>Login</Link>
-          <Link className="mobile-register" href="/register" onClick={() => setMenuOpen(false)}>Register</Link>
+          <Link href="/login" onClick={() => setMenuOpen(false)}>{text.login}</Link>
+          <Link className="mobile-register" href="/register" onClick={() => setMenuOpen(false)}>{text.register}</Link>
         </nav>
       )}
     </header>

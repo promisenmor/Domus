@@ -7,11 +7,15 @@ import { Header } from "@/components/layout/Header";
 import { ContentError } from "@/components/content/ContentError";
 import { getProperties } from "@/lib/api/content";
 import type { PublicProperty } from "@/types/content";
+import { getRequestLocale } from "@/lib/server-locale";
+import { localizedHref, messages } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Properties for sale and rent | Domus",
-  description: "Search and filter homes for sale and rent with Domus.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return locale === "fr"
+    ? { title: "Biens à vendre et à louer | Domus", description: "Recherchez des biens à vendre et à louer avec Domus." }
+    : { title: "Properties for sale and rent | Domus", description: "Search and filter homes for sale and rent with Domus." };
+}
 
 type SearchParams = Record<string, string | string[] | undefined>;
 const propertyTypes = ["HOUSE", "APARTMENT", "BUNGALOW", "COMMERCIAL", "LAND", "OTHER"];
@@ -49,16 +53,16 @@ function makeSearchQuery(params: SearchParams) {
   return query;
 }
 
-function priceLabel(property: PublicProperty) {
+function priceLabel(property: PublicProperty, locale: "en" | "fr") {
   try {
-    const price = new Intl.NumberFormat("en", {
+    const price = new Intl.NumberFormat(locale, {
       style: "currency",
       currency: property.currency,
       maximumFractionDigits: 0,
     }).format(Number(property.price));
     return `${price}${property.price_frequency ? ` / ${property.price_frequency.toLowerCase()}` : ""}`;
   } catch {
-    return `${property.currency} ${Number(property.price).toLocaleString("en")}`;
+    return `${property.currency} ${Number(property.price).toLocaleString(locale)}`;
   }
 }
 
@@ -70,6 +74,8 @@ function paginationHref(query: URLSearchParams, page: number) {
 
 export default async function PropertiesPage({ searchParams }: PageProps<"/properties">) {
   const params = await searchParams;
+  const locale = await getRequestLocale();
+  const text = messages[locale].search;
   const query = makeSearchQuery(params);
   let properties;
   try {
@@ -91,26 +97,26 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
       <main className="content-page property-search-page">
         <div className="content-container">
           <header className="content-hero content-hero-compact">
-            <p className="content-eyebrow">FIND YOUR PLACE</p>
-            <h1>Properties, thoughtfully found.</h1>
-            <p>Explore a considered collection of homes for sale and rent.</p>
+            <p className="content-eyebrow">{text.eyebrow}</p>
+            <h1>{text.title}</h1>
+            <p>{text.description}</p>
           </header>
-          <form action="/properties" method="get" className="advanced-search-form">
-            <label className="advanced-search-keyword"><span>Location or keywords</span><div><MapPin size={17} /><input name="search" defaultValue={paramValue(params, "search")} placeholder="City, neighbourhood or keyword" /></div></label>
-            <label><span>Listing type</span><select name="listing_type" defaultValue={query.get("listing_type") ?? ""}><option value="">Buy or rent</option><option value="FOR_SALE">For sale</option><option value="TO_RENT">To rent</option></select></label>
-            <label><span>Property type</span><select name="property_type" defaultValue={query.get("property_type") ?? ""}><option value="">Any type</option><option value="HOUSE">House</option><option value="APARTMENT">Apartment</option><option value="BUNGALOW">Bungalow</option><option value="COMMERCIAL">Commercial</option><option value="LAND">Land</option><option value="OTHER">Other</option></select></label>
-            <label><span>City</span><input name="city" defaultValue={paramValue(params, "city")} placeholder="Any city" /></label>
-            <label><span>Minimum price</span><input type="number" name="min_price" min="0" step="1000" defaultValue={query.get("min_price") ?? ""} placeholder="No minimum" /></label>
-            <label><span>Maximum price</span><input type="number" name="max_price" min="0" step="1000" defaultValue={query.get("max_price") ?? ""} placeholder="No maximum" /></label>
-            <label><span>Bedrooms</span><select name="min_bedrooms" defaultValue={query.get("min_bedrooms") ?? ""}><option value="">Any</option>{[1, 2, 3, 4, 5].map((number) => <option value={number} key={number}>{number}{number === 5 ? "+" : ""}+</option>)}</select></label>
-            <label><span>Bathrooms</span><select name="min_bathrooms" defaultValue={query.get("min_bathrooms") ?? ""}><option value="">Any</option>{[1, 2, 3, 4].map((number) => <option value={number} key={number}>{number}+</option>)}</select></label>
-            <label><span>Sort by</span><select name="ordering" defaultValue={query.get("ordering") ?? "-created_at"}><option value="-created_at">Newest</option><option value="price">Price: low to high</option><option value="-price">Price: high to low</option></select></label>
-            <button type="submit" className="account-primary-button"><Search size={16} /> Search properties</button>
+          <form action={localizedHref("/properties", locale)} method="get" className="advanced-search-form">
+            <label className="advanced-search-keyword"><span>{text.location}</span><div><MapPin size={17} /><input name="search" defaultValue={paramValue(params, "search")} placeholder={text.locationHint} /></div></label>
+            <label><span>{text.listing}</span><select name="listing_type" defaultValue={query.get("listing_type") ?? ""}><option value="">{text.buyRent}</option><option value="FOR_SALE">{text.sale}</option><option value="TO_RENT">{text.rent}</option></select></label>
+            <label><span>{text.type}</span><select name="property_type" defaultValue={query.get("property_type") ?? ""}><option value="">{text.anyType}</option><option value="HOUSE">{locale === "fr" ? "Maison" : "House"}</option><option value="APARTMENT">{locale === "fr" ? "Appartement" : "Apartment"}</option><option value="BUNGALOW">{locale === "fr" ? "Pavillon" : "Bungalow"}</option><option value="COMMERCIAL">{locale === "fr" ? "Commercial" : "Commercial"}</option><option value="LAND">{locale === "fr" ? "Terrain" : "Land"}</option><option value="OTHER">{locale === "fr" ? "Autre" : "Other"}</option></select></label>
+            <label><span>{text.city}</span><input name="city" defaultValue={paramValue(params, "city")} placeholder={text.anyCity} /></label>
+            <label><span>{text.minimum}</span><input type="number" name="min_price" min="0" step="1000" defaultValue={query.get("min_price") ?? ""} placeholder={text.noMinimum} /></label>
+            <label><span>{text.maximum}</span><input type="number" name="max_price" min="0" step="1000" defaultValue={query.get("max_price") ?? ""} placeholder={text.noMaximum} /></label>
+            <label><span>{text.bedrooms}</span><select name="min_bedrooms" defaultValue={query.get("min_bedrooms") ?? ""}><option value="">{text.any}</option>{[1, 2, 3, 4, 5].map((number) => <option value={number} key={number}>{number}{number === 5 ? "+" : ""}+</option>)}</select></label>
+            <label><span>{text.bathrooms}</span><select name="min_bathrooms" defaultValue={query.get("min_bathrooms") ?? ""}><option value="">{text.any}</option>{[1, 2, 3, 4].map((number) => <option value={number} key={number}>{number}+</option>)}</select></label>
+            <label><span>{text.sort}</span><select name="ordering" defaultValue={query.get("ordering") ?? "-created_at"}><option value="-created_at">{text.newest}</option><option value="price">{text.priceLow}</option><option value="-price">{text.priceHigh}</option></select></label>
+            <button type="submit" className="account-primary-button"><Search size={16} /> {text.search}</button>
           </form>
           <section className="property-search-results" aria-live="polite">
             <div className="content-section-heading">
-              <div><p className="content-eyebrow">YOUR SEARCH</p><h2>{properties.count} {properties.count === 1 ? "property" : "properties"} found</h2></div>
-              {query.size > 0 && <Link href="/properties">Clear filters</Link>}
+              <div><p className="content-eyebrow">{text.yourSearch}</p><h2>{properties.count} {properties.count === 1 ? text.oneFound : text.manyFound}</h2></div>
+              {query.size > 0 && <Link href={localizedHref("/properties", locale)}>{text.clear}</Link>}
             </div>
             {properties.results.length ? (
               <div className="property-results-grid">
@@ -118,28 +124,28 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
                   const image = property.image ?? property.images.find((item) => item.is_primary)?.image ?? property.images[0]?.image;
                   return (
                     <article className="property-result-card" key={property.id}>
-                      <Link href={`/properties/${property.id}`} className="property-result-image" aria-label={`View ${property.title}`}>
-                        {image ? <Image src={image} alt="" width={800} height={600} unoptimized /> : <span>Domus property</span>}
-                        <span className="listing-badge">{property.listing_type === "TO_RENT" ? "For rent" : "For sale"}</span>
+                      <Link href={localizedHref(`/properties/${property.id}`, locale)} className="property-result-image" aria-label={`${locale === "fr" ? "Voir" : "View"} ${property.title}`}>
+                        {image ? <Image src={image} alt="" width={800} height={600} unoptimized /> : <span>{locale === "fr" ? "Bien Domus" : "Domus property"}</span>}
+                        <span className="listing-badge">{property.listing_type === "TO_RENT" ? text.forRent : text.forSale}</span>
                       </Link>
                       <div className="property-result-body">
                         <p className="property-location"><MapPin size={14} /> {[property.location, property.city].filter(Boolean).join(", ")}</p>
                         <h3><Link href={`/properties/${property.id}`}>{property.title}</Link></h3>
-                        <strong className="property-result-price">{priceLabel(property)}</strong>
-                        <div className="property-result-facts"><span><BedDouble size={15} />{property.bedrooms} beds</span><span><Bath size={15} />{property.bathrooms} baths</span><span>{property.property_type.replaceAll("_", " ").toLowerCase()}</span></div>
+                        <strong className="property-result-price">{priceLabel(property, locale)}</strong>
+                        <div className="property-result-facts"><span><BedDouble size={15} />{property.bedrooms} {text.beds}</span><span><Bath size={15} />{property.bathrooms} {text.baths}</span><span>{property.property_type.replaceAll("_", " ").toLowerCase()}</span></div>
                       </div>
                     </article>
                   );
                 })}
               </div>
             ) : (
-              <div className="content-empty"><Search size={25} /><h2>No properties match your search</h2><p>Try broadening your location or changing some of the filters.</p><Link className="account-secondary-button" href="/properties">Clear all filters</Link></div>
+              <div className="content-empty"><Search size={25} /><h2>{text.noMatch}</h2><p>{text.broaden}</p><Link className="account-secondary-button" href={localizedHref("/properties", locale)}>{text.clearAll}</Link></div>
             )}
             {(properties.next || properties.previous) && (
-              <nav className="content-pagination" aria-label="Property result pages">
-                {properties.previous ? <Link href={paginationHref(query, currentPage - 1)}><ArrowLeft size={15} /> Previous</Link> : <span />}
-                <span>Page {currentPage}</span>
-                {properties.next ? <Link href={paginationHref(query, currentPage + 1)}>Next <ArrowRight size={15} /></Link> : <span />}
+              <nav className="content-pagination" aria-label={text.resultPages}>
+                {properties.previous ? <Link href={localizedHref(paginationHref(query, currentPage - 1), locale)}><ArrowLeft size={15} /> {text.previous}</Link> : <span />}
+                <span>{text.page} {currentPage}</span>
+                {properties.next ? <Link href={localizedHref(paginationHref(query, currentPage + 1), locale)}>{text.next} <ArrowRight size={15} /></Link> : <span />}
               </nav>
             )}
           </section>

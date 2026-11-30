@@ -39,6 +39,10 @@ export function AgentShell({ children }: { children: React.ReactNode }) {
           router.replace("/account");
           return;
         }
+        if (response.ok && ["STAFF", "ADMIN"].includes(data.user?.role)) {
+          router.replace("/staff");
+          return;
+        }
         if (!response.ok || data.user?.role !== "AGENT") {
           router.replace(`/login?next=${encodeURIComponent(pathname)}`);
           return;

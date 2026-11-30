@@ -42,6 +42,10 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           router.replace("/agent");
           return;
         }
+        if (response.ok && ["STAFF", "ADMIN"].includes(data.user?.role)) {
+          router.replace("/staff");
+          return;
+        }
         if (!response.ok || !data.user || data.user.role !== "CLIENT") {
           router.replace(`/login?next=${encodeURIComponent(pathname)}`);
           return;
