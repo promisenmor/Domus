@@ -43,7 +43,7 @@ export default async function CmsPageDetail({ params }: PageProps<"/pages/[slug]
     return (
       <>
         <Header />
-        <main className="content-page"><div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "This page is temporarily unavailable."} /></div></main>
+        <main id="main-content" tabIndex={-1} className="content-page"><div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "This page is temporarily unavailable."} /></div></main>
         <Footer />
       </>
     );
@@ -52,7 +52,7 @@ export default async function CmsPageDetail({ params }: PageProps<"/pages/[slug]
   return (
     <>
       <Header />
-      <main className="content-page cms-detail-page">
+      <main id="main-content" tabIndex={-1} className="content-page cms-detail-page">
         <article className="content-container cms-article">
           <header className="article-heading"><p className="content-eyebrow">DOMUS</p><h1>{page.title}</h1></header>
           <ContentBody html={page.body} className="cms-article-content" />

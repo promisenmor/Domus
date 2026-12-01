@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AgentProfile } from "@/types/agent";
 
 const navigation = [
@@ -29,6 +29,7 @@ export function AgentShell({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -81,6 +82,7 @@ export function AgentShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="account-app agent-app">
+      <a className="skip-link" href="#account-main">Skip to content</a>
       <header className="account-topbar">
         <Link href="/" className="brand account-brand" aria-label="Domus home">
           <span className="brand-mark" aria-hidden="true" />
@@ -93,10 +95,12 @@ export function AgentShell({ children }: { children: React.ReactNode }) {
             <span className="account-user-name">{displayName}</span>
           </div>
           <button
+            ref={menuButtonRef}
             type="button"
             className="account-menu-toggle"
             aria-label={menuOpen ? "Close workspace navigation" : "Open workspace navigation"}
             aria-expanded={menuOpen}
+            aria-controls="workspace-navigation"
             onClick={() => setMenuOpen((open) => !open)}
           >
             {menuOpen ? <X size={21} /> : <Menu size={21} />}
@@ -105,7 +109,16 @@ export function AgentShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="account-layout">
-        <aside className={`account-sidebar${menuOpen ? " account-sidebar-open" : ""}`}>
+        <aside
+          id="workspace-navigation"
+          className={`account-sidebar${menuOpen ? " account-sidebar-open" : ""}`}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setMenuOpen(false);
+              menuButtonRef.current?.focus();
+            }
+          }}
+        >
           <div className="sidebar-intro">
             <span>AGENT WORKSPACE</span>
             <strong>My Domus</strong>
@@ -134,7 +147,7 @@ export function AgentShell({ children }: { children: React.ReactNode }) {
             <p>DOMUS AGENT PORTAL<br />Your listings, all in one place.</p>
           </div>
         </aside>
-        <main className="account-main">
+        <main id="account-main" tabIndex={-1} className="account-main">
           <div className="account-content">{children}</div>
         </main>
       </div>

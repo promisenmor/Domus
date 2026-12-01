@@ -84,7 +84,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
     return (
       <>
         <Header />
-        <main className="content-page"><div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "Property search is temporarily unavailable."} /></div></main>
+        <main id="main-content" tabIndex={-1} className="content-page"><div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "Property search is temporarily unavailable."} /></div></main>
         <Footer />
       </>
     );
@@ -94,7 +94,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
   return (
     <>
       <Header />
-      <main className="content-page property-search-page">
+      <main id="main-content" tabIndex={-1} className="content-page property-search-page">
         <div className="content-container">
           <header className="content-hero content-hero-compact">
             <p className="content-eyebrow">{text.eyebrow}</p>

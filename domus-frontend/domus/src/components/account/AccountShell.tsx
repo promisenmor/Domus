@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ClientProfile } from "@/types/account";
 
 const navigation = [
@@ -32,6 +32,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +85,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="account-app">
+      <a className="skip-link" href="#account-main">Skip to content</a>
       <header className="account-topbar">
         <Link href="/" className="brand account-brand" aria-label="Domus home">
           <span className="brand-mark" aria-hidden="true" />
@@ -97,10 +99,12 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             <ChevronDown size={15} />
           </div>
           <button
+            ref={menuButtonRef}
             type="button"
             className="account-menu-toggle"
             aria-label={menuOpen ? "Close account navigation" : "Open account navigation"}
             aria-expanded={menuOpen}
+            aria-controls="workspace-navigation"
             onClick={() => setMenuOpen((open) => !open)}
           >
             {menuOpen ? <X size={21} /> : <Menu size={21} />}
@@ -109,7 +113,16 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="account-layout">
-        <aside className={`account-sidebar${menuOpen ? " account-sidebar-open" : ""}`}>
+        <aside
+          id="workspace-navigation"
+          className={`account-sidebar${menuOpen ? " account-sidebar-open" : ""}`}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setMenuOpen(false);
+              menuButtonRef.current?.focus();
+            }
+          }}
+        >
           <div className="sidebar-intro">
             <span>YOUR ACCOUNT</span>
             <strong>My Domus</strong>
@@ -138,7 +151,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             <p>DOMUS CLIENT PORTAL<br />A better way to find home.</p>
           </div>
         </aside>
-        <main className="account-main">
+        <main id="account-main" tabIndex={-1} className="account-main">
           <div className="account-content">{children}</div>
         </main>
       </div>

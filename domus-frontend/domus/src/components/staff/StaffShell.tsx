@@ -3,7 +3,7 @@
 import { BookOpen, FileText, LayoutDashboard, LogOut, Menu, PanelTop, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const navigation = [
   { href: "/staff", label: "Overview", icon: LayoutDashboard, exact: true },
@@ -20,6 +20,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
   const [authorized, setAuthorized] = useState(false);
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -61,18 +62,28 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="account-app staff-app">
+      <a className="skip-link" href="#account-main">Skip to content</a>
       <header className="account-topbar">
         <Link href="/" className="brand account-brand" aria-label="Domus home"><span className="brand-mark" /><span>DOMUS</span></Link>
         <div className="account-topbar-actions">
           <Link href="/" className="browse-link">View website</Link>
           <div className="account-user"><span className="user-avatar">{name.slice(0, 1).toUpperCase()}</span><span className="account-user-name">{name}</span></div>
-          <button type="button" className="account-menu-toggle" aria-label={menuOpen ? "Close staff navigation" : "Open staff navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+          <button ref={menuButtonRef} type="button" className="account-menu-toggle" aria-label={menuOpen ? "Close staff navigation" : "Open staff navigation"} aria-expanded={menuOpen} aria-controls="workspace-navigation" onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
       </header>
       <div className="account-layout">
-        <aside className={`account-sidebar${menuOpen ? " account-sidebar-open" : ""}`}>
+        <aside
+          id="workspace-navigation"
+          className={`account-sidebar${menuOpen ? " account-sidebar-open" : ""}`}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setMenuOpen(false);
+              menuButtonRef.current?.focus();
+            }
+          }}
+        >
           <div className="sidebar-intro"><span>CONTENT WORKSPACE</span><strong>Domus Studio</strong></div>
           <nav aria-label="Staff workspace navigation">
             {navigation.map(({ href, label, icon: Icon, exact }) => {
@@ -85,7 +96,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
             <p>DOMUS CONTENT STUDIO<br />Manage the words that shape Domus.</p>
           </div>
         </aside>
-        <main className="account-main"><div className="account-content">{children}</div></main>
+        <main id="account-main" tabIndex={-1} className="account-main"><div className="account-content">{children}</div></main>
       </div>
     </div>
   );

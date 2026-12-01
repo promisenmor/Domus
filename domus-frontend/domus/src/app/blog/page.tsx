@@ -38,7 +38,7 @@ export default async function BlogPage({ searchParams }: PageProps<"/blog">) {
     return (
       <>
         <Header />
-        <main className="content-page">
+        <main id="main-content" tabIndex={-1} className="content-page">
           <div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "The journal is temporarily unavailable."} /></div>
         </main>
         <Footer />
@@ -49,7 +49,7 @@ export default async function BlogPage({ searchParams }: PageProps<"/blog">) {
   return (
     <>
       <Header />
-      <main className="content-page blog-page">
+      <main id="main-content" tabIndex={-1} className="content-page blog-page">
         <div className="content-container">
           <header className="content-hero">
             <p className="content-eyebrow">{text.eyebrow}</p>

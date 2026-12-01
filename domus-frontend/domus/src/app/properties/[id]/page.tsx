@@ -61,7 +61,7 @@ export default async function PropertyDetailPage({ params }: PageProps<"/propert
     return (
       <>
         <Header />
-        <main className="content-page"><div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "This property is temporarily unavailable."} /></div></main>
+        <main id="main-content" tabIndex={-1} className="content-page"><div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "This property is temporarily unavailable."} /></div></main>
         <Footer />
       </>
     );
@@ -73,7 +73,7 @@ export default async function PropertyDetailPage({ params }: PageProps<"/propert
   return (
     <>
       <Header />
-      <main className="content-page property-detail-page">
+      <main id="main-content" tabIndex={-1} className="content-page property-detail-page">
         <div className="content-container">
           <Link href={localizedHref("/properties", locale)} className="content-back-link"><ArrowLeft size={16} /> {text.back}</Link>
           <div className="property-detail-heading">
