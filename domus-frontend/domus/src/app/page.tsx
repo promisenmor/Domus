@@ -67,7 +67,7 @@ export default async function Home() {
   return (
     <>
       <Header />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero-section" aria-labelledby="hero-heading">
           <div className="hero-image" aria-hidden="true">
             <Image
@@ -148,11 +148,11 @@ export default async function Home() {
           <div><strong>12 yrs</strong><span>{text.expertise}</span></div>
         </section>
 
-        <section className="featured-section">
+        <section className="featured-section" aria-labelledby="featured-heading">
           <div className="section-heading">
             <div>
               <p className="section-kicker">{text.selection}</p>
-              <h2>{text.featured}</h2>
+              <h2 id="featured-heading">{text.featured}</h2>
             </div>
             <Link href={localizedHref("/properties", locale)} className="section-link">
               {text.viewAll} <ArrowRight size={17} />
@@ -165,10 +165,10 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="locations-section">
+        <section className="locations-section" aria-labelledby="locations-heading">
           <div className="locations-heading">
             <p className="section-kicker">{text.neighbourhoods}</p>
-            <h2>{text.belonging}</h2>
+            <h2 id="locations-heading">{text.belonging}</h2>
           </div>
           <div className="location-grid">
             {locations.map((location) => (
@@ -189,7 +189,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="editorial-section">
+        <section className="editorial-section" aria-labelledby="editorial-heading">
           <div className="editorial-image">
             <Image
               src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1400&q=88"
@@ -200,7 +200,7 @@ export default async function Home() {
           </div>
           <div className="editorial-copy">
             <p className="section-kicker">{text.personal}</p>
-            <h2>{text.advice}<br />{text.pressure}</h2>
+            <h2 id="editorial-heading">{text.advice}<br />{text.pressure}</h2>
             <p>
               {text.adviceText}
             </p>
@@ -210,10 +210,10 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="cta-section">
+        <section className="cta-section" aria-labelledby="cta-heading">
           <div>
             <p className="section-kicker">{text.ready}</p>
-            <h2>{text.move}</h2>
+            <h2 id="cta-heading">{text.move}</h2>
           </div>
           <Link href={localizedHref("/pages/contact", locale)} className="cta-button">
             {text.speak} <ArrowRight size={18} />

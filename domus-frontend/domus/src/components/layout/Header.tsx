@@ -2,7 +2,7 @@
 
 import { Menu, UserRound, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
 import type { MenuList } from "@/types/content";
@@ -23,6 +23,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cmsItems, setCmsItems] = useState<MenuList["results"]>([]);
   const [menuError, setMenuError] = useState("");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -69,45 +70,59 @@ export function Header() {
   }
 
   return (
-    <header className="site-header">
-      <div className="header-inner">
-        <Link href="/" className="brand" aria-label="Domus home">
-          <span className="brand-mark" aria-hidden="true">
-            <span className="brand-mark-top" />
-            <span className="brand-mark-bottom" />
-          </span>
-          <span>DOMUS</span>
-        </Link>
-
-        <nav className="desktop-nav" aria-label="Main navigation">
-          <Link href={localizedHref("/properties", locale)}>{text.properties}</Link>
-          <Link href={localizedHref("/properties?listing_type=FOR_SALE", locale)}>{text.buy}</Link>
-          <Link href={localizedHref("/properties?listing_type=TO_RENT", locale)}>{text.rent}</Link>
-          {renderContentLinks()}
-        </nav>
-
-        <div className="header-actions">
-          <Link className="locale-switch" href={localizedHref(currentPath, locale === "fr" ? "en" : "fr")} lang={locale === "fr" ? "en" : "fr"} aria-label={locale === "fr" ? "Switch language to English" : "Passer le site en français"}>{text.language}</Link>
-          <Link href="/login" className="login-link">
-            <UserRound size={17} />
-            <span>{text.login}</span>
+    <>
+      <a className="skip-link" href="#main-content">{text.skip}</a>
+      <header className="site-header">
+        <div className="header-inner">
+          <Link href="/" className="brand" aria-label="Domus home">
+            <span className="brand-mark" aria-hidden="true">
+              <span className="brand-mark-top" />
+              <span className="brand-mark-bottom" />
+            </span>
+            <span>DOMUS</span>
           </Link>
-          <Link href="/register" className="register-link">{text.register}</Link>
-          <ThemeToggle />
-          <button
-            className="menu-button"
-            type="button"
-            aria-label={menuOpen ? text.close : text.open}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </div>
 
-      {menuOpen && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
+          <nav className="desktop-nav" aria-label="Main navigation">
+            <Link href={localizedHref("/properties", locale)}>{text.properties}</Link>
+            <Link href={localizedHref("/properties?listing_type=FOR_SALE", locale)}>{text.buy}</Link>
+            <Link href={localizedHref("/properties?listing_type=TO_RENT", locale)}>{text.rent}</Link>
+            {renderContentLinks()}
+          </nav>
+
+          <div className="header-actions">
+            <Link className="locale-switch" href={localizedHref(currentPath, locale === "fr" ? "en" : "fr")} lang={locale === "fr" ? "en" : "fr"} aria-label={locale === "fr" ? "Switch language to English" : "Passer le site en français"}>{text.language}</Link>
+            <Link href="/login" className="login-link">
+              <UserRound size={17} />
+              <span>{text.login}</span>
+            </Link>
+            <Link href="/register" className="register-link">{text.register}</Link>
+            <ThemeToggle />
+            <button
+              ref={menuButtonRef}
+              className="menu-button"
+              type="button"
+              aria-label={menuOpen ? text.close : text.open}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+
+        <nav
+          className="mobile-nav"
+          id="mobile-navigation"
+          aria-label="Mobile navigation"
+          hidden={!menuOpen}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setMenuOpen(false);
+              menuButtonRef.current?.focus();
+            }
+          }}
+        >
           <Link href={localizedHref("/properties", locale)} onClick={() => setMenuOpen(false)}>{text.properties}</Link>
           <Link href={localizedHref("/properties?listing_type=FOR_SALE", locale)} onClick={() => setMenuOpen(false)}>{text.buy}</Link>
           <Link href={localizedHref("/properties?listing_type=TO_RENT", locale)} onClick={() => setMenuOpen(false)}>{text.rent}</Link>
@@ -116,7 +131,7 @@ export function Header() {
           <Link href="/login" onClick={() => setMenuOpen(false)}>{text.login}</Link>
           <Link className="mobile-register" href="/register" onClick={() => setMenuOpen(false)}>{text.register}</Link>
         </nav>
-      )}
-    </header>
+      </header>
+    </>
   );
 }

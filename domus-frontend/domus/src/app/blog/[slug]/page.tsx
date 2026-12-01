@@ -55,7 +55,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
     return (
       <>
         <Header />
-        <main className="content-page"><div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "This article is temporarily unavailable."} /></div></main>
+        <main id="main-content" tabIndex={-1} className="content-page"><div className="content-container"><ContentError message={cause instanceof Error ? cause.message : "This article is temporarily unavailable."} /></div></main>
         <Footer />
       </>
     );
@@ -64,7 +64,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   return (
     <>
       <Header />
-      <main className="content-page blog-article-page">
+      <main id="main-content" tabIndex={-1} className="content-page blog-article-page">
         <article className="content-container">
           <Link href={localizedHref("/blog", locale)} className="content-back-link"><ArrowLeft size={16} /> {text.back}</Link>
           <header className="article-heading">
